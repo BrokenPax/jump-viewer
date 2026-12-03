@@ -1,0 +1,5 @@
+{
+  "ui_scale": "1.5",
+  "session_monitor": "Primary monitor identity from install.py monitors",
+  "secondary_monitor": "Secondary monitor identity from install.py monitors"
+}

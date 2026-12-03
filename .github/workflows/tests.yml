@@ -1,0 +1,43 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  behavior:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python: ['3.12', '3.14']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install test utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.4 desktop-file-utils
+      - name: Python behavior and installer tests
+        run: python -m unittest discover -v
+      - name: Keyboard behavior and shell syntax
+        run: |
+          lua5.4 test_keyboard.lua
+          bash -n launch-desktop.sh launch-viewer.sh
+
+  gtk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Install GTK smoke-test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 xvfb dbus-x11
+      - name: Build GTK pages in an isolated display
+        env:
+          JUMP_VIEWER_HOME: ${{ runner.temp }}/jump-viewer-empty
+        run: xvfb-run -a dbus-run-session -- /usr/bin/python3 tools/gui_smoke.py
